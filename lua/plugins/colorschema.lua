@@ -7,7 +7,6 @@ return {
     "LazyVim/LazyVim",
     opts = {
       colorscheme = "github_dark_dimmed",
-      format = false, -- Disable LazyVim's default formatting
     },
   },
 }

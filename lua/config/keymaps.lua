@@ -4,9 +4,18 @@
 
 local map = vim.keymap.set
 
--- Move to the right window using <leader>l
-map("n", "<leader>o", ":Neotree focus<CR>", { noremap = true, silent = true, desc = "Move to Right Window" })
-map("n", "<leader>td", "<Cmd>lua LazyDocker.toggle()<CR>", { noremap = true, silent = true, desc = "LazyDocker" })
+-- Focus the file explorer (neo-tree is no longer part of LazyVim; snacks explorer is the default)
+map("n", "<leader>o", function()
+  local explorer = Snacks.picker.get({ source = "explorer" })[1]
+  if explorer then
+    explorer:focus()
+  else
+    Snacks.explorer()
+  end
+end, { desc = "Focus File Explorer" })
+map("n", "<leader>td", function()
+  require("lazydocker").toggle({ engine = "docker" })
+end, { desc = "LazyDocker" })
 
 map(
   "n",

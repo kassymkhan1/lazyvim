@@ -1,30 +1,34 @@
+-- Maintained community fork of epwalsh/obsidian.nvim (the original is archived)
+local vault = vim.fn.expand("~/obsidian-vault/My")
+
 return {
-  "epwalsh/obsidian.nvim",
-  event = { "BufReadPre " .. vim.fn.expand("~") .. "/obsidian-vault/My/**/*.md" },
-  lazy = false,
+  "obsidian-nvim/obsidian.nvim",
+  version = "*",
+  -- only load when the vault exists, otherwise setup errors on startup
+  cond = vim.fn.isdirectory(vault) == 1,
   ft = "markdown",
+  cmd = "Obsidian",
   keys = {
     {
       "gf",
       function()
-        if require("obsidian").util.cursor_on_markdown_link() then
-          return "<cmd>ObsidianFollowLink<CR>"
-        else
-          return "gf"
+        if require("obsidian.api").cursor_link() then
+          return "<cmd>Obsidian follow_link<CR>"
         end
+        return "gf"
       end,
-      noremap = true,
       expr = true,
+      ft = "markdown",
+      desc = "Follow link",
     },
   },
-  dependencies = {
-    "nvim-lua/plenary.nvim",
-    "hrsh7th/nvim-cmp",
-    "nvim-telescope/telescope.nvim",
-  },
+  ---@module 'obsidian'
+  ---@type obsidian.config
   opts = {
-    -- vault остаётся на уровне My
-    dir = vim.fn.expand("~/obsidian-vault/My"),
+    legacy_commands = false, -- use `:Obsidian <subcommand>` instead of `:ObsidianXxx`
+    workspaces = {
+      { name = "My", path = vault },
+    },
 
     -- сохраняем новые заметки в подпапку nvim/
     note_path_func = function(spec)
@@ -44,40 +48,28 @@ return {
       return tostring(os.time()) .. "-" .. suffix
     end,
 
-    wiki_link_func = function(opts)
-      if opts.id == nil then
-        return string.format("[[%s]]", opts.label)
-      elseif opts.label ~= opts.id then
-        return string.format("[[%s|%s]]", opts.id, opts.label)
-      else
-        return string.format("[[%s]]", opts.id)
-      end
-    end,
+    link = { style = "wiki" },
 
-    markdown_link_func = function(opts)
-      return string.format("[%s](%s)", opts.label, opts.path)
-    end,
-
-    use_advanced_uri = true,
-    finder = "telescope.nvim",
-    mappings = {},
+    picker = { name = "snacks.pick" },
 
     templates = {
-      subdir = "templates", -- также внутри ~/obsidian-vault/My/templates/
+      folder = "templates", -- ~/obsidian-vault/My/templates/
       date_format = "%Y-%m-%d-%a",
       time_format = "%H:%M",
     },
 
-    note_frontmatter_func = function(note)
-      local out = { id = note.id, aliases = note.aliases, tags = note.tags }
-      if note.metadata ~= nil then
-        for k, v in pairs(note.metadata) do
-          out[k] = v
+    frontmatter = {
+      func = function(note)
+        local out = { id = note.id, aliases = note.aliases, tags = note.tags }
+        if note.metadata ~= nil then
+          for k, v in pairs(note.metadata) do
+            out[k] = v
+          end
         end
-      end
-      return out
-    end,
+        return out
+      end,
+    },
 
-    follow_url_func = vim.ui.open or require("astronvim.utils").system_open,
+    open = { use_advanced_uri = true },
   },
 }
